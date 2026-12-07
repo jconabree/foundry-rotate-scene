@@ -32,7 +32,7 @@ No build step; edit files in place.
 - Per-scene override: flag `flags.foundry-rotate-scene.enabled`, a string: `''` inherit (use world default), `'1'` always, `'2'` never. Logic in `shouldRotate()`; rotation only applies to the viewed scene (`scene.isView`).
 - Hooks: `renderSceneConfig` (injects the select), `canvasReady` (rotate, then `canvas.pan` to the configured position), `updateScene` (re-apply rotation on the viewed scene).
 - Rotation is one body class `frs-rotate-<deg>`; `applyRotation` removes any previous one first, and none is set for 0.
-- Common Display detection: module `monks-common-display` active and its `startupdata` setting true, in `isCommonDisplay()`. It reads another module's setting and returns false (never throws) if that is missing.
+- Common Display detection: module `monks-common-display` active and the current user's entry in its per-user world setting `playerdata` has `display === true`, in `isCommonDisplay()`. `startupdata` (client scope, per-browser localStorage) is only MCD's cache: MCD refreshes it from `playerdata` at `ready`, which runs after `canvasReady`, so it is stale on the first canvas when another user used the same browser. We fall back to `startupdata` only if `playerdata` cannot be read. It reads another module's settings and returns false (never throws) if they are missing.
 - Position/zoom (`apply-positions`): `canvas.pan` on the Common Display client only; a zoom of 0 omits `scale` so the scene zoom is kept.
 
 ## Known legacy patterns
@@ -60,7 +60,7 @@ Manual steps in Foundry v14 + Monk's Common Display 14.01, GM client and display
 ## Gotchas
 - The body-level `frs-rotate-*` selector in `styles/module.css` is the one intentional global (rotation must hit the whole page); do not add other bare selectors.
 - Canvas interaction is inverted by design (CSS rotates the page, not the canvas). Do not "fix" mouse mapping; for illustrative scenes only (see README).
-- Monk's Common Display can change its display mode at runtime; `isCommonDisplay()` is read on each call, but rotation is only re-applied on the next `canvasReady`/`updateScene` (or a rotation-setting change) — a runtime MCD display-mode toggle does not re-apply it. Do not assume its API beyond the `startupdata` setting.
+- Monk's Common Display can change its display mode at runtime; `isCommonDisplay()` is read on each call, but rotation is only re-applied on the next `canvasReady`/`updateScene` (or a rotation-setting change) — a runtime MCD display-mode toggle does not re-apply it. Do not assume its API beyond the `playerdata` (and fallback `startupdata`) settings.
 - Scene Config field targets the `basics` part (`[data-application-part="basics"]`), verified against v13/v14 core templates; if it is missing, the module logs one warning.
 - `module.json`: `library` must be boolean `false` (not a string) and `compatibility.minimum` is `13`.
 - The release workflow's `zip` step lists folders explicitly, and its "Verify Archive Contents" step fails the release if a path referenced by `module.json` is missing. Add any new top-level folder to the `zip` step.

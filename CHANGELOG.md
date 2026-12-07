@@ -1,5 +1,6 @@
 # Changelog
 - Unreleased
+  - Detecting the common display from Monk's Common Display's per-user setting, so a browser shared by the GM and the display account picks the right mode on its first scene
   - Scenes saved with the old checkbox unticked now show "Never rotate"; switch them to "Use world default" to follow the world setting
   - Raising minimum Foundry version to v13 (verified v14)
   - Fixing release package missing translation files

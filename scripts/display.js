@@ -5,6 +5,7 @@ import {
     ROTATION_DEGREES,
     MCD_MODULE_ID,
     MCD_DISPLAY_SETTING,
+    MCD_PLAYER_DATA_SETTING,
     SETTINGS,
 } from './constants.js';
 import { shouldRotate } from './rotation.js';
@@ -12,16 +13,28 @@ import { getSetting } from './settings.js';
 
 /**
  * Whether this client is the Monk's Common Display client. Never throws.
+ * Reads MCD's per-user world setting `playerdata`: its client-scoped `startupdata` is only a
+ * per-browser cache that MCD refreshes at `ready`, after `canvasReady`, so it can be stale on the
+ * first canvas. `startupdata` is used only when `playerdata` is unavailable.
  * @returns {boolean}
  */
 export function isCommonDisplay() {
     try {
-        return (
-            game.modules.get(MCD_MODULE_ID)?.active === true &&
-            game.settings.get(MCD_MODULE_ID, MCD_DISPLAY_SETTING) === true
-        );
+        if (game.modules.get(MCD_MODULE_ID)?.active !== true) return false;
+        const playerdata = readPlayerData();
+        if (playerdata !== null) return playerdata[game.user.id]?.display === true;
+        return game.settings.get(MCD_MODULE_ID, MCD_DISPLAY_SETTING) === true;
     } catch {
         return false;
+    }
+}
+
+function readPlayerData() {
+    try {
+        const playerdata = game.settings.get(MCD_MODULE_ID, MCD_PLAYER_DATA_SETTING);
+        return typeof playerdata === 'object' ? playerdata : null;
+    } catch {
+        return null;
     }
 }
 

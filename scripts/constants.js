@@ -5,6 +5,7 @@ export const ROTATION_CLASS_PREFIX = 'frs-rotate-';
 export const ROTATION_DEGREES = Object.freeze([90, 180, 270]);
 export const MCD_MODULE_ID = 'monks-common-display';
 export const MCD_DISPLAY_SETTING = 'startupdata';
+export const MCD_PLAYER_DATA_SETTING = 'playerdata';
 export const SETTINGS = Object.freeze({
     ROTATION_DEGREES: 'rotation-degrees',
     ALL_SCENES: 'all-scenes',

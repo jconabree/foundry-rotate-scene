@@ -5,6 +5,7 @@ import {
     FLAG_KEY,
     MCD_MODULE_ID,
     MCD_DISPLAY_SETTING,
+    MCD_PLAYER_DATA_SETTING,
     SETTINGS,
 } from '../scripts/constants.js';
 import {
@@ -20,7 +21,15 @@ let classes;
 let values;
 let mcdActive;
 let mcdThrows;
-let mcdDisplay;
+let startupdata;
+let playerdata;
+let playerdataThrows;
+const ME = 'user-me';
+
+function setDisplay(value) {
+    startupdata = value;
+    playerdata = { [ME]: { display: value } };
+}
 
 function fakeScene({ isView = true, flag } = {}) {
     return {
@@ -38,7 +47,8 @@ beforeEach(() => {
     classes = new Set();
     mcdActive = true;
     mcdThrows = false;
-    mcdDisplay = true;
+    playerdataThrows = false;
+    setDisplay(true);
     values = {
         [SETTINGS.ROTATION_DEGREES]: 90,
         [SETTINGS.ALL_SCENES]: true,
@@ -60,11 +70,16 @@ beforeEach(() => {
         modules: {
             get: (id) => (id === MCD_MODULE_ID && mcdActive ? { active: true } : undefined),
         },
+        user: { id: ME },
         settings: {
             get(namespace, key) {
+                if (namespace === MCD_MODULE_ID && key === MCD_PLAYER_DATA_SETTING) {
+                    if (mcdThrows || playerdataThrows) throw new Error('not registered');
+                    return playerdata;
+                }
                 if (namespace === MCD_MODULE_ID && key === MCD_DISPLAY_SETTING) {
                     if (mcdThrows) throw new Error('not registered');
-                    return mcdDisplay;
+                    return startupdata;
                 }
                 return namespace === MODULE_ID ? values[key] : undefined;
             },
@@ -89,11 +104,34 @@ test('isCommonDisplay is false when the MCD setting throws', () => {
     assert.equal(isCommonDisplay(), false);
 });
 
-test('isCommonDisplay is true only when MCD active and startupdata === true', () => {
+test('isCommonDisplay is true only when MCD active and playerdata display === true', () => {
     assert.equal(isCommonDisplay(), true);
-    mcdDisplay = 'yes';
+    setDisplay('yes');
     assert.equal(isCommonDisplay(), false);
-    mcdDisplay = false;
+    setDisplay(false);
+    assert.equal(isCommonDisplay(), false);
+});
+
+test('isCommonDisplay uses playerdata for the current user even when startupdata disagrees', () => {
+    playerdata = { [ME]: { display: true } };
+    startupdata = false;
+    assert.equal(isCommonDisplay(), true);
+    playerdata = { [ME]: { display: false } };
+    startupdata = true;
+    assert.equal(isCommonDisplay(), false);
+});
+
+test('isCommonDisplay is false when the current user has no playerdata entry', () => {
+    playerdata = { 'someone-else': { display: true } };
+    startupdata = true;
+    assert.equal(isCommonDisplay(), false);
+});
+
+test('isCommonDisplay falls back to startupdata only when playerdata is unavailable', () => {
+    playerdataThrows = true;
+    startupdata = true;
+    assert.equal(isCommonDisplay(), true);
+    startupdata = false;
     assert.equal(isCommonDisplay(), false);
 });
 
@@ -118,7 +156,7 @@ test('applyRotation adds no class for angle 0', () => {
 
 test('applyRotation removes classes when not the display client', () => {
     applyRotation(fakeScene());
-    mcdDisplay = false;
+    setDisplay(false);
     applyRotation(fakeScene());
     assert.equal(classes.size, 0);
 });
@@ -148,7 +186,7 @@ test('onCanvasReady pans only when display, rotating, and apply-positions is on'
     assert.ok(classes.has('frs-rotate-90'));
 
     const negatives = [
-        () => (mcdDisplay = false),
+        () => setDisplay(false),
         () => (values[SETTINGS.APPLY_POSITIONS] = false),
         () => (values[SETTINGS.ROTATION_DEGREES] = 0),
         () => (values[SETTINGS.ALL_SCENES] = false),
@@ -176,7 +214,7 @@ test('onUpdateScene ignores scenes that are not viewed', () => {
 });
 
 function beforeEachReset() {
-    mcdDisplay = true;
+    setDisplay(true);
     values[SETTINGS.APPLY_POSITIONS] = true;
     values[SETTINGS.ROTATION_DEGREES] = 90;
     values[SETTINGS.ALL_SCENES] = true;

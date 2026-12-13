@@ -2,6 +2,8 @@
 
 Shared standards live in `.claude/rules/` (loaded automatically); this file covers only what is specific to this package.
 
+Those files and the lint/CI configs are copies managed by `jconabree/foundry-standards`: edit them there, then run tools/sync. Check this repo against it with `node ../foundry-standards/tools/check.mjs .` (CI runs the same check as `standards`).
+
 ## What this is
 Foundry VTT module (id `foundry-rotate-scene`). Rotates the whole page (`body`) by 0/90/180/270 degrees, only on the Monk's Common Display client, for table-top displays. The GM view is never rotated. Requires the `monks-common-display` module. Plain ESM JavaScript: no build step; unit tests use `node --test`; `package.json` holds lint/format devDependencies only.
 

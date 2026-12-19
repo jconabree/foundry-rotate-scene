@@ -12,12 +12,12 @@ import { shouldRotate } from './rotation.js';
 import { getSetting, readSetting } from './settings.js';
 
 /**
-Whether this client is the Monk's Common Display client. Never throws.
-Reads MCD's per-user world setting `playerdata`: its client-scoped `startupdata` is only a
-per-browser cache that MCD refreshes at `ready`, after `canvasReady`, so it can be stale on the
-first canvas. `startupdata` is used only when `playerdata` is unavailable.
-@returns {boolean}
-*/
+ * Whether this client is the Monk's Common Display client. Never throws.
+ * Reads MCD's per-user world setting `playerdata`: its client-scoped `startupdata` is only a
+ * per-browser cache that MCD refreshes at `ready`, after `canvasReady`, so it can be stale on the
+ * first canvas. `startupdata` is used only when `playerdata` is unavailable.
+ * @returns {boolean}
+ */
 export function isCommonDisplay() {
     try {
         if (game.modules.get(MCD_MODULE_ID)?.active !== true) return false;
@@ -53,9 +53,9 @@ function shouldRotateScene(scene) {
 }
 
 /**
-Set the body rotation class for a scene, removing any previous one.
-@param {Scene|null|undefined} scene
-*/
+ * Set the body rotation class for a scene, removing any previous one.
+ * @param {Scene|null|undefined} scene
+ */
 export function applyRotation(scene) {
     const { classList } = document.body;
     for (const degrees of ROTATION_DEGREES) classList.remove(`${ROTATION_CLASS_PREFIX}${degrees}`);
@@ -65,18 +65,18 @@ export function applyRotation(scene) {
 }
 
 /**
-Build the argument for `canvas.pan`; a zoom of 0 keeps the current zoom.
-@param {{x: number, y: number, zoom: number}} position
-@returns {{x: number, y: number, scale?: number}}
-*/
+ * Build the argument for `canvas.pan`; a zoom of 0 keeps the current zoom.
+ * @param {{x: number, y: number, zoom: number}} position
+ * @returns {{x: number, y: number, scale?: number}}
+ */
 export function panTarget({ x, y, zoom }) {
     return zoom > 0 ? { x, y, scale: zoom } : { x, y };
 }
 
 /**
-`canvasReady` handler: rotate, then position the view on the display client.
-@param {Canvas} canvas
-*/
+ * `canvasReady` handler: rotate, then position the view on the display client.
+ * @param {Canvas} canvas
+ */
 export function onCanvasReady(canvas) {
     applyRotation(canvas.scene);
     if (
@@ -95,9 +95,9 @@ export function onCanvasReady(canvas) {
 }
 
 /**
-`updateScene` handler: re-apply rotation when the viewed scene changes.
-@param {Scene} scene
-*/
+ * `updateScene` handler: re-apply rotation when the viewed scene changes.
+ * @param {Scene} scene
+ */
 export function onUpdateScene(scene) {
     if (scene?.isView) applyRotation(scene);
 }

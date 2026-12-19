@@ -17,9 +17,9 @@ const register = (key, type, extra = {}) =>
     });
 
 /**
-Registers the module's world settings.
-@param {{ onRotationChange: () => void }} options Called when a setting that affects rotation changes.
-*/
+ * Registers the module's world settings.
+ * @param {{ onRotationChange: () => void }} options Called when a setting that affects rotation changes.
+ */
 export function registerSettings({ onRotationChange }) {
     const { BooleanField, NumberField } = foundry.data.fields;
     register(
@@ -37,12 +37,12 @@ export function registerSettings({ onRotationChange }) {
 }
 
 /**
-Reads any package's setting. The result is `any` because fvtt-types only knows registered
-keys of `core`; the setting types here are declared at registration, not in the type registry.
-@param {string} namespace
-@param {string} key
-@returns {any}
-*/
+ * Reads any package's setting. The result is `any` because fvtt-types only knows registered
+ * keys of `core`; the setting types here are declared at registration, not in the type registry.
+ * @param {string} namespace
+ * @param {string} key
+ * @returns {any}
+ */
 export function readSetting(namespace, key) {
     const settings = /** @type {{ get: (ns: string, k: string) => unknown }} */ (
         /** @type {unknown} */ (game.settings)
@@ -51,9 +51,9 @@ export function readSetting(namespace, key) {
 }
 
 /**
-@param {string} key
-@returns {any} See `readSetting`.
-*/
+ * @param {string} key
+ * @returns {any} See `readSetting`.
+ */
 export function getSetting(key) {
     return readSetting(MODULE_ID, key);
 }

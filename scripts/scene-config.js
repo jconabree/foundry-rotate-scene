@@ -10,10 +10,10 @@ const OPTIONS = [
 ];
 
 /**
-Adds the per-scene rotation select to the Scene Config Basics tab.
-@param {object} application The Scene Config application.
-@param {HTMLElement} element The rendered application element.
-*/
+ * Adds the per-scene rotation select to the Scene Config Basics tab.
+ * @param {object} application The Scene Config application.
+ * @param {HTMLElement} element The rendered application element.
+ */
 export function injectSceneRotationField(application, element) {
     const basics = BASICS_SELECTORS.map((selector) => element.querySelector(selector)).find(
         Boolean,
@@ -22,7 +22,6 @@ export function injectSceneRotationField(application, element) {
         logger.warn('Scene Config basics section not found; rotation field not added.');
         return;
     }
-    // eslint-disable-next-line unicorn/require-css-escape -- FIELD_NAME is a module constant of safe characters, not user input
     if (element.querySelector(`[name="${FIELD_NAME}"]`)) return;
 
     const { createSelectInput, createFormGroup } = foundry.applications.fields;

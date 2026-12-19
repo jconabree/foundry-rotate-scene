@@ -5,13 +5,15 @@ Shared standards live in `.claude/rules/` (loaded automatically); this file cove
 Those files and the lint/CI configs are copies managed by the jconabree/foundry-standards repo: edit them there, then run tools/sync. Check this repo against it with `node ../foundry-standards/tools/check.mjs .` (CI runs the same check as `standards`).
 
 ## What this is
-Foundry VTT module (id `foundry-rotate-scene`). Rotates the whole page (`body`) by 0/90/180/270 degrees, only on the Monk's Common Display client, for table-top displays. The GM view is never rotated. Requires the `monks-common-display` module. Plain ESM JavaScript: no build step; unit tests use `node --test`; `package.json` holds lint/format devDependencies only.
+Foundry VTT module (id `foundry-rotate-scene`). Rotates the whole page (`body`) by 0/90/180/270 degrees, only on the Monk's Common Display client, for table-top displays. The GM view is never rotated. Requires the `monks-common-display` module. Plain ESM JavaScript: no build step; unit tests use `node --test`; `package.json` holds lint/format/typecheck devDependencies only.
 
 ## Commands
 No build step; edit files in place.
 - `npm ci`: install lint/format tooling (devDependencies only).
 - `npm run test`: unit tests (`node --test`, files in `test/`).
-- `npm run check`: ESLint, Prettier check, JSON validation of `module.json` and `languages/en.json`, then tests; run before every commit.
+- `npm run lint:css`: Stylelint on `styles/**/*.css`.
+- `npm run typecheck`: `tsc --noEmit` over `scripts/` (JS checked via JSDoc with fvtt-types; `tsconfig.json`).
+- `npm run check`: ESLint, Stylelint, Prettier check, JSON validation of `module.json` and `languages/en.json`, typecheck, then tests; run before every commit.
 - `npm run lint:fix` / `npm run format`: apply fixes.
 
 ## Layout

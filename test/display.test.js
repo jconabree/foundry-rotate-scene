@@ -40,7 +40,13 @@ function fakeScene({ isView = true, flag } = {}) {
 
 function fakeCanvas(scene) {
     const pans = [];
-    return { scene, pans, pan: (target) => pans.push(target) };
+    return {
+        scene,
+        pans,
+        pan: (target) => {
+            pans.push(target);
+        },
+    };
 }
 
 beforeEach(() => {

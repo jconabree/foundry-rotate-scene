@@ -12,7 +12,12 @@ let warnings;
 
 function fakeNode() {
     const children = [];
-    return { children, append: (child) => children.push(child) };
+    return {
+        children,
+        append: (child) => {
+            children.push(child);
+        },
+    };
 }
 
 function fakeElement(map) {
@@ -31,7 +36,9 @@ beforeEach(() => {
     selectCalls = [];
     groupCalls = [];
     warnings = [];
-    logger.warn = (...args) => warnings.push(args);
+    logger.warn = (...args) => {
+        warnings.push(args);
+    };
     globalThis.game = { i18n: { localize: (key) => key } };
     globalThis.foundry = {
         applications: {
@@ -84,16 +91,13 @@ test('injects into [data-application-part="basics"] when present', () => {
 
 test('falls back to .tab[data-tab="basics"]', () => {
     const tab = fakeNode();
-    injectSceneRotationField(
-        fakeApplication(undefined),
-        fakeElement({ '.tab[data-tab="basics"]': tab }),
-    );
+    injectSceneRotationField(fakeApplication(), fakeElement({ '.tab[data-tab="basics"]': tab }));
     assert.equal(tab.children.length, 1);
 });
 
 test("uses '' when the scene has no flag", () => {
     injectSceneRotationField(
-        fakeApplication(undefined),
+        fakeApplication(),
         fakeElement({ '[data-application-part="basics"]': fakeNode() }),
     );
     assert.equal(selectCalls[0].value, '');

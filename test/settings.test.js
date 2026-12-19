@@ -39,7 +39,13 @@ afterEach(() => {
 
 test('registers exactly the six existing keys under foundry-rotate-scene', () => {
     registerSettings({ onRotationChange: () => {} });
-    assert.deepEqual([...registered.keys()].sort(), Object.values(SETTINGS).sort());
+    assert.deepEqual(
+        registered
+            .keys()
+            .toArray()
+            .toSorted((a, b) => a.localeCompare(b)),
+        Object.values(SETTINGS).toSorted((a, b) => a.localeCompare(b)),
+    );
     for (const { namespace } of registered.values()) {
         assert.equal(namespace, MODULE_ID);
     }
@@ -86,9 +92,9 @@ test('other settings use the specified field types and options', () => {
 test('rotation-degrees and all-scenes onChange call onRotationChange; others have no onChange', () => {
     let calls = 0;
     registerSettings({ onRotationChange: () => (calls += 1) });
-    const withHandler = [SETTINGS.ROTATION_DEGREES, SETTINGS.ALL_SCENES];
+    const withHandler = new Set([SETTINGS.ROTATION_DEGREES, SETTINGS.ALL_SCENES]);
     for (const [key, { config }] of registered) {
-        if (withHandler.includes(key)) {
+        if (withHandler.has(key)) {
             const before = calls;
             config.onChange();
             assert.equal(calls, before + 1);

@@ -5,22 +5,23 @@ const i18nKeys = (key) => ({
     hint: `${MODULE_ID}.settings.${key}.hint`,
 });
 
+// `any`: fvtt-types only knows the `core` namespace for settings; module keys are registered here.
+const register = (key, type, extra = {}) =>
+    /** @type {any} */ (game.settings).register(MODULE_ID, key, {
+        ...i18nKeys(key),
+        scope: 'world',
+        config: true,
+        type,
+        default: type.options.initial,
+        ...extra,
+    });
+
 /**
- * Registers the module's world settings.
- * @param {{ onRotationChange: () => void }} options Called when a setting that affects rotation changes.
- */
+Registers the module's world settings.
+@param {{ onRotationChange: () => void }} options Called when a setting that affects rotation changes.
+*/
 export function registerSettings({ onRotationChange }) {
     const { BooleanField, NumberField } = foundry.data.fields;
-    const register = (key, type, extra = {}) =>
-        game.settings.register(MODULE_ID, key, {
-            ...i18nKeys(key),
-            scope: 'world',
-            config: true,
-            type,
-            default: type.options.initial,
-            ...extra,
-        });
-
     register(
         SETTINGS.ROTATION_DEGREES,
         new NumberField({ min: 0, max: 270, step: 90, initial: 0, nullable: false }),
@@ -35,6 +36,24 @@ export function registerSettings({ onRotationChange }) {
     register(SETTINGS.DEFAULT_Y, new NumberField({ integer: true, initial: 0 }));
 }
 
+/**
+Reads any package's setting. The result is `any` because fvtt-types only knows registered
+keys of `core`; the setting types here are declared at registration, not in the type registry.
+@param {string} namespace
+@param {string} key
+@returns {any}
+*/
+export function readSetting(namespace, key) {
+    const settings = /** @type {{ get: (ns: string, k: string) => unknown }} */ (
+        /** @type {unknown} */ (game.settings)
+    );
+    return settings.get(namespace, key);
+}
+
+/**
+@param {string} key
+@returns {any} See `readSetting`.
+*/
 export function getSetting(key) {
-    return game.settings.get(MODULE_ID, key);
+    return readSetting(MODULE_ID, key);
 }
